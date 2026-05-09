@@ -1,0 +1,418 @@
+{
+  "commands": [
+    {
+      "id": "windows-port-process",
+      "title": "查看 Windows 端口占用",
+      "description": "查看指定 TCP 端口对应的连接状态和进程 ID。",
+      "intents": ["查看端口", "端口占用", "端口监听", "port", "listen"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "netstat -ano | Select-String ':{{port}}'",
+      "risk": "safe",
+      "explanation": "使用系统自带 netstat 查询端口连接信息，最后一列 PID 可以继续用于定位进程。",
+      "variables": [
+        {
+          "name": "port",
+          "description": "端口号",
+          "pattern": "\\b\\d{1,5}\\b"
+        }
+      ]
+    },
+    {
+      "id": "linux-port-process",
+      "title": "查看 Linux 端口占用",
+      "description": "查看指定 TCP 端口的监听进程。",
+      "intents": ["查看端口", "端口占用", "端口监听", "port", "listen"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ss -lntp | grep ':{{port}} '",
+      "risk": "safe",
+      "explanation": "ss 会列出监听中的 TCP 端口，grep 用端口号筛选目标记录。",
+      "variables": [
+        {
+          "name": "port",
+          "description": "端口号",
+          "pattern": "\\b\\d{1,5}\\b"
+        }
+      ]
+    },
+    {
+      "id": "windows-disk-usage",
+      "title": "查看 Windows 磁盘空间",
+      "description": "查看 Windows 文件系统磁盘使用情况。",
+      "intents": ["磁盘空间", "磁盘使用", "剩余空间", "disk", "df"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free",
+      "risk": "safe",
+      "explanation": "列出文件系统驱动器的已用和剩余空间。"
+    },
+    {
+      "id": "linux-disk-usage",
+      "title": "查看 Linux 磁盘空间",
+      "description": "查看 Linux 文件系统磁盘使用情况。",
+      "intents": ["磁盘空间", "磁盘使用", "剩余空间", "disk", "df"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "df -h",
+      "risk": "safe",
+      "explanation": "以易读单位显示文件系统容量、已用、可用和挂载点。"
+    },
+    {
+      "id": "windows-top-process",
+      "title": "查看 Windows CPU 占用最高进程",
+      "description": "列出 CPU 占用靠前的进程。",
+      "intents": ["cpu 占用", "进程占用", "高 cpu", "top process", "process"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,Id,CPU,WorkingSet",
+      "risk": "safe",
+      "explanation": "按累计 CPU 时间倒序列出前 10 个进程，适合快速定位异常进程。"
+    },
+    {
+      "id": "linux-top-process",
+      "title": "查看 Linux CPU 占用最高进程",
+      "description": "列出 CPU 占用靠前的进程。",
+      "intents": ["cpu 占用", "进程占用", "高 cpu", "top process", "process"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ps aux --sort=-%cpu | head -n 11",
+      "risk": "safe",
+      "explanation": "按 CPU 使用率倒序列出进程，第一行是表头。"
+    },
+    {
+      "id": "windows-service-status",
+      "title": "查看 Windows 服务状态",
+      "description": "查看常见服务的运行状态。",
+      "intents": ["服务状态", "查看服务", "service status", "服务是否运行"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-Service -Name {{service}}",
+      "risk": "safe",
+      "explanation": "查询指定 Windows 服务名称的状态。",
+      "variables": [
+        {
+          "name": "service",
+          "description": "服务名",
+          "pattern": "(?i)nginx|mysql|mariadb|redis|docker|ssh|sshd|postgresql|postgres"
+        }
+      ]
+    },
+    {
+      "id": "linux-service-status",
+      "title": "查看 Linux 服务状态",
+      "description": "查看常见 systemd 服务的运行状态。",
+      "intents": ["服务状态", "查看服务", "service status", "服务是否运行"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "systemctl status {{service}} --no-pager",
+      "risk": "safe",
+      "explanation": "使用 systemctl 查看指定服务状态，并关闭分页器便于 CLI 展示。",
+      "variables": [
+        {
+          "name": "service",
+          "description": "服务名",
+          "pattern": "(?i)nginx|mysql|mariadb|redis|docker|ssh|sshd|postgresql|postgres"
+        }
+      ]
+    },
+    {
+      "id": "windows-network-config",
+      "title": "查看 Windows 网络配置",
+      "description": "查看 Windows 网卡、IP、网关和 DNS 配置。",
+      "intents": ["网络配置", "ip 地址", "网卡配置", "查看 ip", "network config", "ipconfig"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "ipconfig /all",
+      "risk": "safe",
+      "explanation": "输出所有网卡的 IP、网关、DNS、DHCP 等信息，适合排查网络配置问题。"
+    },
+    {
+      "id": "linux-network-config",
+      "title": "查看 Linux 网络配置",
+      "description": "查看 Linux 网卡和 IP 地址配置。",
+      "intents": ["网络配置", "ip 地址", "网卡配置", "查看 ip", "network config", "ip addr"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ip addr show",
+      "risk": "safe",
+      "explanation": "列出网卡、IPv4/IPv6 地址和链路状态，适合确认机器当前网络配置。"
+    },
+    {
+      "id": "windows-route-table",
+      "title": "查看 Windows 路由表",
+      "description": "查看 Windows 当前路由表。",
+      "intents": ["路由表", "默认网关", "查看路由", "route table", "route print"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "route print",
+      "risk": "safe",
+      "explanation": "显示 IPv4/IPv6 路由表，用于排查默认网关、静态路由和路由优先级。"
+    },
+    {
+      "id": "linux-route-table",
+      "title": "查看 Linux 路由表",
+      "description": "查看 Linux 当前路由表。",
+      "intents": ["路由表", "默认网关", "查看路由", "route table", "ip route"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ip route show",
+      "risk": "safe",
+      "explanation": "显示内核路由表，用于确认默认路由、网关和目标网段走向。"
+    },
+    {
+      "id": "windows-dns-lookup",
+      "title": "Windows DNS 解析查询",
+      "description": "查询域名解析结果。",
+      "intents": ["dns 解析", "域名解析", "解析域名", "nslookup", "dns lookup"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "nslookup {{domain}}",
+      "risk": "safe",
+      "explanation": "使用 nslookup 查询域名解析结果，可用于排查 DNS 配置和解析异常。",
+      "variables": [
+        {
+          "name": "domain",
+          "description": "域名",
+          "pattern": "(?i)\\b([a-z0-9][a-z0-9-]{0,62}\\.)+[a-z]{2,}\\b"
+        }
+      ]
+    },
+    {
+      "id": "linux-dns-lookup",
+      "title": "Linux DNS 解析查询",
+      "description": "查询域名解析结果。",
+      "intents": ["dns 解析", "域名解析", "解析域名", "nslookup", "dns lookup"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "getent hosts {{domain}} || nslookup {{domain}}",
+      "risk": "safe",
+      "explanation": "优先使用 getent 查询系统解析结果；不可用时回退到 nslookup。",
+      "variables": [
+        {
+          "name": "domain",
+          "description": "域名",
+          "pattern": "(?i)\\b([a-z0-9][a-z0-9-]{0,62}\\.)+[a-z]{2,}\\b"
+        }
+      ]
+    },
+    {
+      "id": "windows-ping-host",
+      "title": "Windows Ping 连通性测试",
+      "description": "测试到指定主机或 IP 的网络连通性。",
+      "intents": ["ping", "连通性", "网络通不通", "能不能访问", "测试网络"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "ping -n 4 {{host}}",
+      "risk": "safe",
+      "explanation": "向目标主机发送 4 次 ICMP 请求，查看延迟和丢包情况。",
+      "variables": [
+        {
+          "name": "host",
+          "description": "主机名、域名或 IP",
+          "pattern": "(?i)\\b(([a-z0-9][a-z0-9-]{0,62}\\.)+[a-z]{2,}|(\\d{1,3}\\.){3}\\d{1,3})\\b"
+        }
+      ]
+    },
+    {
+      "id": "linux-ping-host",
+      "title": "Linux Ping 连通性测试",
+      "description": "测试到指定主机或 IP 的网络连通性。",
+      "intents": ["ping", "连通性", "网络通不通", "能不能访问", "测试网络"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ping -c 4 {{host}}",
+      "risk": "safe",
+      "explanation": "向目标主机发送 4 次 ICMP 请求，查看延迟和丢包情况。",
+      "variables": [
+        {
+          "name": "host",
+          "description": "主机名、域名或 IP",
+          "pattern": "(?i)\\b(([a-z0-9][a-z0-9-]{0,62}\\.)+[a-z]{2,}|(\\d{1,3}\\.){3}\\d{1,3})\\b"
+        }
+      ]
+    },
+    {
+      "id": "windows-listening-ports",
+      "title": "查看 Windows 监听端口",
+      "description": "列出 Windows 当前监听中的端口和 PID。",
+      "intents": ["监听端口", "所有端口", "端口列表", "listening ports", "netstat"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "netstat -ano | Select-String 'LISTENING'",
+      "risk": "safe",
+      "explanation": "列出正在监听的 TCP 端口，最后一列为进程 PID。"
+    },
+    {
+      "id": "linux-listening-ports",
+      "title": "查看 Linux 监听端口",
+      "description": "列出 Linux 当前监听中的端口和进程。",
+      "intents": ["监听端口", "所有端口", "端口列表", "listening ports", "ss"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ss -lntup",
+      "risk": "safe",
+      "explanation": "列出监听中的 TCP/UDP 端口，以及可见的关联进程信息。"
+    },
+    {
+      "id": "windows-process-by-pid",
+      "title": "Windows 按 PID 查看进程",
+      "description": "根据 PID 查询 Windows 进程信息。",
+      "intents": ["查看 pid", "进程 pid", "pid 是什么", "process pid", "查进程"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-Process -Id {{pid}} | Select-Object Name,Id,CPU,WorkingSet,StartTime",
+      "risk": "safe",
+      "explanation": "根据 PID 查询进程名称、CPU、内存和启动时间等信息。",
+      "variables": [
+        {
+          "name": "pid",
+          "description": "进程 ID",
+          "pattern": "\\b\\d{1,10}\\b"
+        }
+      ]
+    },
+    {
+      "id": "linux-process-by-pid",
+      "title": "Linux 按 PID 查看进程",
+      "description": "根据 PID 查询 Linux 进程信息。",
+      "intents": ["查看 pid", "进程 pid", "pid 是什么", "process pid", "查进程"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "ps -p {{pid}} -o pid,ppid,user,%cpu,%mem,etime,cmd",
+      "risk": "safe",
+      "explanation": "根据 PID 输出父进程、用户、CPU、内存、运行时长和启动命令。",
+      "variables": [
+        {
+          "name": "pid",
+          "description": "进程 ID",
+          "pattern": "\\b\\d{1,10}\\b"
+        }
+      ]
+    },
+    {
+      "id": "windows-process-by-name",
+      "title": "Windows 按名称查看进程",
+      "description": "根据常见进程名称查询 Windows 进程。",
+      "intents": ["查看进程", "进程状态", "查进程", "process name", "有没有运行"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-Process -Name {{process}} -ErrorAction SilentlyContinue | Select-Object Name,Id,CPU,WorkingSet",
+      "risk": "safe",
+      "explanation": "根据进程名称查询运行中的进程，适合确认常见服务进程是否存在。",
+      "variables": [
+        {
+          "name": "process",
+          "description": "进程名",
+          "pattern": "(?i)nginx|mysql|mysqld|mariadb|redis|docker|ssh|sshd|postgresql|postgres|java|node|python|dotnet|iis|w3wp"
+        }
+      ]
+    },
+    {
+      "id": "linux-process-by-name",
+      "title": "Linux 按名称查看进程",
+      "description": "根据常见进程名称查询 Linux 进程。",
+      "intents": ["查看进程", "进程状态", "查进程", "process name", "有没有运行"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "pgrep -a {{process}}",
+      "risk": "safe",
+      "explanation": "根据进程名查找匹配进程，并显示完整命令行。",
+      "variables": [
+        {
+          "name": "process",
+          "description": "进程名",
+          "pattern": "(?i)nginx|mysql|mysqld|mariadb|redis|docker|ssh|sshd|postgresql|postgres|java|node|python|dotnet|php|php-fpm"
+        }
+      ]
+    },
+    {
+      "id": "windows-memory-usage",
+      "title": "查看 Windows 内存使用",
+      "description": "查看 Windows 总内存和可用内存。",
+      "intents": ["内存使用", "剩余内存", "内存占用", "memory", "free memory"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory",
+      "risk": "safe",
+      "explanation": "读取操作系统内存信息，单位为 KB，可用于判断内存余量。"
+    },
+    {
+      "id": "linux-memory-usage",
+      "title": "查看 Linux 内存使用",
+      "description": "查看 Linux 内存和交换分区使用情况。",
+      "intents": ["内存使用", "剩余内存", "内存占用", "memory", "free memory"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "free -h",
+      "risk": "safe",
+      "explanation": "以易读单位展示内存和 swap 的总量、已用、可用等信息。"
+    },
+    {
+      "id": "windows-system-info",
+      "title": "查看 Windows 系统信息",
+      "description": "查看 Windows 版本、主机名、启动时间等系统信息。",
+      "intents": ["系统信息", "系统版本", "主机信息", "运行时间", "system info", "uptime"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "systeminfo",
+      "risk": "safe",
+      "explanation": "输出系统版本、主机名、启动时间、补丁等基础信息。"
+    },
+    {
+      "id": "linux-system-info",
+      "title": "查看 Linux 系统信息",
+      "description": "查看 Linux 内核、发行版和运行时间。",
+      "intents": ["系统信息", "系统版本", "主机信息", "运行时间", "system info", "uptime"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "uname -a && uptime && cat /etc/os-release",
+      "risk": "safe",
+      "explanation": "组合查看内核版本、运行时间和发行版信息。"
+    },
+    {
+      "id": "windows-recent-system-logs",
+      "title": "查看 Windows 最近系统日志",
+      "description": "查看 Windows System 日志最近 20 条记录。",
+      "intents": ["系统日志", "最近日志", "事件日志", "event log", "system log"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "Get-EventLog -LogName System -Newest 20 | Select-Object TimeGenerated,EntryType,Source,Message",
+      "risk": "safe",
+      "explanation": "查看系统日志中最新记录，适合排查服务异常、驱动或系统错误。"
+    },
+    {
+      "id": "linux-recent-system-logs",
+      "title": "查看 Linux 最近系统日志",
+      "description": "查看 Linux 最近 50 条系统日志。",
+      "intents": ["系统日志", "最近日志", "journalctl", "system log", "查看日志"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "journalctl -n 50 --no-pager",
+      "risk": "safe",
+      "explanation": "查看 systemd journal 最近 50 条日志，适合快速定位近期系统事件。"
+    },
+    {
+      "id": "windows-firewall-status",
+      "title": "查看 Windows 防火墙状态",
+      "description": "查看 Windows 防火墙各配置文件状态。",
+      "intents": ["防火墙状态", "查看防火墙", "firewall status", "防火墙是否开启"],
+      "platforms": ["windows"],
+      "shell": "powershell",
+      "command": "netsh advfirewall show allprofiles",
+      "risk": "safe",
+      "explanation": "查看域、专用、公用配置文件的防火墙状态和基础策略。"
+    },
+    {
+      "id": "linux-firewall-status",
+      "title": "查看 Linux 防火墙状态",
+      "description": "查看常见 Linux 防火墙状态。",
+      "intents": ["防火墙状态", "查看防火墙", "firewall status", "防火墙是否开启"],
+      "platforms": ["linux"],
+      "shell": "bash",
+      "command": "systemctl status firewalld --no-pager || ufw status",
+      "risk": "safe",
+      "explanation": "优先查看 firewalld 状态；不可用时回退查看 ufw 状态。"
+    }
+  ]
+}
